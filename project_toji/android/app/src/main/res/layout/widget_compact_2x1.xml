@@ -16,14 +16,16 @@
         android:background="@drawable/widget_card_surface"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="8dp">
+        android:paddingLeft="10dp"
+        android:paddingTop="8dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="8dp">
 
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
-            android:src="@drawable/ic_widget_flame"
-            android:contentDescription="Streak" />
+            android:contentDescription="Streak"
+            android:src="@drawable/ic_widget_flame" />
 
         <TextView
             android:id="@+id/widget_streak_count"
@@ -36,15 +38,12 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <Space
-        android:layout_width="10dp"
-        android:layout_height="wrap_content" />
-
     <!-- Workout Section (Clickable) -->
     <LinearLayout
         android:id="@+id/widget_workout_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:orientation="vertical">
 

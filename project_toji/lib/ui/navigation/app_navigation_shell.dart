@@ -112,18 +112,18 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     switch (host) {
       case 'workout':
         setState(() => _currentTopIndex = 1);
-        _gymKey.currentState?.navigateToTab(0);
+        _navigateGymTab(0);
         break;
       case 'gym':
         setState(() => _currentTopIndex = 1);
         break;
       case 'streak':
         setState(() => _currentTopIndex = 1);
-        _gymKey.currentState?.navigateToTab(3);
+        _navigateGymTab(3);
         break;
       case 'progress':
         setState(() => _currentTopIndex = 1);
-        _gymKey.currentState?.navigateToTab(2);
+        _navigateGymTab(2);
         break;
       case 'notes':
         setState(() => _currentTopIndex = 0);
@@ -141,6 +141,18 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       default:
         setState(() => _currentTopIndex = 1);
         break;
+    }
+  }
+
+  void _navigateGymTab(int tabIndex) {
+    if (_gymKey.currentState != null) {
+      _gymKey.currentState!.navigateToTab(tabIndex);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _gymKey.currentState?.navigateToTab(tabIndex);
+        }
+      });
     }
   }
 

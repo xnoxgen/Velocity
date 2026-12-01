@@ -22,7 +22,8 @@ class TojiQuickGlanceWidget : HomeWidgetProvider() {
             appWidgetIds.forEach { widgetId ->
                 try {
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                    val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110) ?: 110
+                    val rawMinWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110) ?: 110
+                    val minWidth = if (rawMinWidth > 0) rawMinWidth else 110
 
                     val layoutId = if (minWidth < 90) {
                         R.layout.widget_tiny_1x1

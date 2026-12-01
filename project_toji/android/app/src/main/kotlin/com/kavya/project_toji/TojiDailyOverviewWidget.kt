@@ -22,7 +22,8 @@ class TojiDailyOverviewWidget : HomeWidgetProvider() {
             appWidgetIds.forEach { widgetId ->
                 try {
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                    val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140) ?: 140
+                    val rawMinWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140) ?: 140
+                    val minWidth = if (rawMinWidth > 0) rawMinWidth else 140
 
                     val layoutId = if (minWidth >= 220) {
                         R.layout.widget_medium_4x2

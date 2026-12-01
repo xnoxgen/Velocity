@@ -17,8 +17,8 @@
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
-            android:src="@drawable/ic_widget_dumbbell"
-            android:contentDescription="Toji" />
+            android:contentDescription="Toji"
+            android:src="@drawable/ic_widget_dumbbell" />
 
         <TextView
             android:layout_width="0dp"
@@ -37,14 +37,16 @@
             android:background="@drawable/widget_card_surface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="3dp">
+            android:paddingLeft="6dp"
+            android:paddingTop="3dp"
+            android:paddingRight="6dp"
+            android:paddingBottom="3dp">
 
             <ImageView
                 android:layout_width="12dp"
                 android:layout_height="12dp"
-                android:src="@drawable/ic_widget_flame"
-                android:contentDescription="Streak" />
+                android:contentDescription="Streak"
+                android:src="@drawable/ic_widget_flame" />
 
             <TextView
                 android:id="@+id/widget_streak_count"
@@ -58,15 +60,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <Space
-        android:layout_width="wrap_content"
-        android:layout_height="8dp" />
-
     <!-- Center Card: Today's Workout -->
     <LinearLayout
         android:id="@+id/widget_workout_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
         android:background="@drawable/widget_card_surface"
         android:orientation="vertical"
@@ -105,25 +104,23 @@
             android:progressDrawable="@drawable/widget_progress_bar" />
     </LinearLayout>
 
-    <Space
-        android:layout_width="wrap_content"
-        android:layout_height="8dp" />
-
     <!-- Bottom Action: Quick Add Note -->
     <LinearLayout
         android:id="@+id/widget_action_add_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:background="@drawable/widget_button_surface"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingVertical="6dp">
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <ImageView
             android:layout_width="14dp"
             android:layout_height="14dp"
-            android:src="@drawable/ic_widget_add"
-            android:contentDescription="Add Note" />
+            android:contentDescription="Add Note"
+            android:src="@drawable/ic_widget_add" />
 
         <TextView
             android:layout_width="wrap_content"
