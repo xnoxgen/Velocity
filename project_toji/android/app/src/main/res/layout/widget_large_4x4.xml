@@ -17,14 +17,14 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:contentDescription="Toji"
+            android:contentDescription="Velocity"
             android:src="@drawable/ic_widget_dumbbell" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:text="TOJI"
+            android:text="VELOCITY"
             android:textColor="#F5F5F5"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -104,7 +104,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0%"
-                android:textColor="#DC143C"
+                android:textColor="#D4AF37"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -231,7 +231,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text=""
-                android:textColor="#DC143C"
+                android:textColor="#D4AF37"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -274,7 +274,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Quick Add Note (Crimson Primary) -->
+        <!-- Quick Add Note (Gold Primary) -->
         <LinearLayout
             android:id="@+id/widget_action_add_note"
             android:layout_width="0dp"
@@ -292,6 +292,7 @@
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:contentDescription="Add Note"
+                android:tint="#090909"
                 android:src="@drawable/ic_widget_add" />
 
             <TextView
@@ -299,7 +300,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:text="Add Note"
-                android:textColor="#FFFFFF"
+                android:textColor="#090909"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>

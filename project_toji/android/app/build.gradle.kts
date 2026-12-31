@@ -54,3 +54,61 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Automatically rebuild Rust native libraries when rust/ sources change (skipped if cargo is absent).
+val cargoExecutable: String? = listOfNotNull(
+    File(System.getProperty("user.home"), ".cargo/bin/cargo.exe").takeIf { it.exists() }?.absolutePath,
+    File(System.getProperty("user.home"), ".cargo/bin/cargo").takeIf { it.exists() }?.absolutePath,
+    "cargo".takeIf { cmd ->
+        try {
+            ProcessBuilder(cmd, "--version").start().waitFor() == 0
+        } catch (_: Exception) {
+            false
+        }
+    }
+).firstOrNull()
+
+if (cargoExecutable != null) {
+    val rustDir = file("../../rust")
+    val jniLibsDir = file("src/main/jniLibs")
+    val abiMap = mapOf(
+        "aarch64-linux-android" to "arm64-v8a",
+        "armv7-linux-androideabi" to "armeabi-v7a",
+        "x86_64-linux-android" to "x86_64",
+    )
+
+    val buildRustAndroid = tasks.register("buildRustAndroid") {
+        group = "build"
+        description = "Builds project_toji_rust shared libraries for Android ABIs into jniLibs."
+        inputs.dir(File(rustDir, "src"))
+        inputs.dir(File(rustDir, ".cargo"))
+        inputs.file(File(rustDir, "Cargo.toml"))
+        inputs.file(File(rustDir, "Cargo.lock"))
+        outputs.files(abiMap.values.map { File(jniLibsDir, "$it/libproject_toji_rust.so") })
+
+        doLast {
+            abiMap.forEach { (target, abi) ->
+                val proc = ProcessBuilder(
+                    cargoExecutable,
+                    "build",
+                    "--release",
+                    "--lib",
+                    "--target",
+                    target,
+                ).directory(rustDir).inheritIO().start()
+                val exit = proc.waitFor()
+                if (exit != 0) {
+                    throw GradleException("cargo build failed for $target with exit code $exit")
+                }
+                val srcSo = File(rustDir, "target/$target/release/libproject_toji_rust.so")
+                val dstDir = File(jniLibsDir, abi)
+                dstDir.mkdirs()
+                srcSo.copyTo(File(dstDir, "libproject_toji_rust.so"), overwrite = true)
+            }
+        }
+    }
+
+    tasks.named("preBuild") {
+        dependsOn(buildRustAndroid)
+    }
+}

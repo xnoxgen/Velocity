@@ -17,7 +17,7 @@
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
-            android:contentDescription="Toji"
+            android:contentDescription="Velocity"
             android:src="@drawable/ic_widget_dumbbell" />
 
         <TextView
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="TOJI"
+            android:text="VELOCITY"
             android:textColor="#F5F5F5"
             android:textSize="12sp"
             android:textStyle="bold" />

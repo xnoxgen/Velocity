@@ -165,7 +165,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text=""
-                    android:textColor="#DC143C"
+                    android:textColor="#D4AF37"
                     android:textSize="10sp" />
             </LinearLayout>
 
