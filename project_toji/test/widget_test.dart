@@ -42,9 +42,9 @@ void main() {
       final plans = DefaultData.createInitialWeeklyPlan();
       expect(plans.length, 7);
       expect(plans[1]!.dayName, 'Monday');
-      expect(plans[1]!.focusName, 'Upper A');
-      expect(plans[1]!.exercises.isNotEmpty, true);
-      expect(plans[3]!.isRestDay, true);
+      expect(plans[1]!.focusName, 'Legs');
+      expect(plans[1]!.exercises.length, 8);
+      expect(plans[7]!.isRestDay, true);
     });
 
     test('WorkoutSession completion percentage and volume calculation', () {
@@ -136,6 +136,10 @@ void main() {
       final state = PhysiqueState(storage);
 
       final now = DateTime.now();
+      if (state.getDayPlan(now.weekday).exercises.isEmpty) {
+        final sampleExercise = state.getDayPlan(1).exercises.first;
+        await state.addExerciseToDay(now.weekday, sampleExercise);
+      }
       final todaySession = state.getOrCreateSessionForDate(now);
       await state.markExerciseDone(
         todaySession.id,
@@ -152,20 +156,20 @@ void main() {
         final storage = await StorageService.init();
         final state = PhysiqueState(storage);
 
-        final now = DateTime.now();
-        final session = state.getOrCreateSessionForDate(now);
+        final workoutDate = DateTime(2026, 12, 7);
+        final session = state.getOrCreateSessionForDate(workoutDate);
         final firstEx = session.exercises.first;
         expect(firstEx.isCompleted, false);
 
         // Click complete
         await state.markExerciseDone(session.id, firstEx.exerciseId);
-        final updated = state.getOrCreateSessionForDate(now);
+        final updated = state.getOrCreateSessionForDate(workoutDate);
         expect(updated.exercises.first.isCompleted, true);
         expect(updated.completedExercisesCount >= 1, true);
 
         // Undo completion
         await state.undoExerciseCompletion(session.id, firstEx.exerciseId);
-        final reverted = state.getOrCreateSessionForDate(now);
+        final reverted = state.getOrCreateSessionForDate(workoutDate);
         expect(reverted.exercises.first.isCompleted, false);
       },
     );

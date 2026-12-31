@@ -6,19 +6,29 @@ import 'package:home_widget/home_widget.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/services/reminder_notification_service.dart';
+import '../../gym/app/gym_module.dart';
+import '../../gym/services/supplement_reminder.dart';
+import '../../gym/state/fit_state.dart' hide NotesState, StepsState;
+import '../../state/calendar_state.dart';
 import '../../state/notes_state.dart';
 import '../../state/physique_state.dart';
+import '../../state/steps_state.dart';
+import '../calendar/calendar_screen.dart';
 import '../notes/notes_screen.dart';
-import 'main_scaffold.dart';
+import '../steps/steps_screen.dart';
 
 class AppNavigationShell extends StatefulWidget {
   final NotesState notesState;
   final PhysiqueState physiqueState;
+  final StepsState stepsState;
+  final CalendarState? calendarState;
 
   const AppNavigationShell({
     super.key,
     required this.notesState,
     required this.physiqueState,
+    required this.stepsState,
+    this.calendarState,
   });
 
   @override
@@ -26,11 +36,14 @@ class AppNavigationShell extends StatefulWidget {
 }
 
 class _AppNavigationShellState extends State<AppNavigationShell> {
-  // Default destination after onboarding: 1 (Gym), preserving existing app-opening experience
-  int _currentTopIndex = 1;
+  // Default destination after onboarding: 2 (Gym), keeping Notes, Calendar, Gym, Steps
+  int _currentTopIndex = 2;
 
   final GlobalKey<NotesScreenState> _notesKey = GlobalKey<NotesScreenState>();
-  final GlobalKey<MainScaffoldState> _gymKey = GlobalKey<MainScaffoldState>();
+  final GlobalKey<CalendarScreenState> _calendarKey =
+      GlobalKey<CalendarScreenState>();
+  late final CalendarState _calendarState =
+      widget.calendarState ?? CalendarState(null);
 
   StreamSubscription<Uri?>? _widgetSub;
   StreamSubscription<String?>? _notificationSub;
@@ -111,19 +124,20 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
 
     switch (host) {
       case 'workout':
-        setState(() => _currentTopIndex = 1);
-        _navigateGymTab(0);
+        setState(() => _currentTopIndex = 2);
+        fit.goHome();
         break;
       case 'gym':
-        setState(() => _currentTopIndex = 1);
+        setState(() => _currentTopIndex = 2);
+        fit.goHome();
         break;
       case 'streak':
-        setState(() => _currentTopIndex = 1);
-        _navigateGymTab(3);
+        setState(() => _currentTopIndex = 2);
+        fit.goProgress();
         break;
       case 'progress':
-        setState(() => _currentTopIndex = 1);
-        _navigateGymTab(2);
+        setState(() => _currentTopIndex = 2);
+        fit.goProgress();
         break;
       case 'notes':
         setState(() => _currentTopIndex = 0);
@@ -138,26 +152,28 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         setState(() => _currentTopIndex = 0);
         widget.notesState.setActiveModuleTab(1);
         break;
-      default:
+      case 'calendar':
         setState(() => _currentTopIndex = 1);
         break;
-    }
-  }
-
-  void _navigateGymTab(int tabIndex) {
-    if (_gymKey.currentState != null) {
-      _gymKey.currentState!.navigateToTab(tabIndex);
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _gymKey.currentState?.navigateToTab(tabIndex);
-        }
-      });
+      case 'steps':
+        setState(() => _currentTopIndex = 3);
+        break;
+      default:
+        setState(() => _currentTopIndex = 2);
+        break;
     }
   }
 
   void _handleNotificationPayload(String payload) {
     debugPrint('AppNavigationShell handling notification payload: $payload');
+    if (payload.startsWith(SupplementReminder.payloadPrefix)) {
+      setState(() => _currentTopIndex = 2);
+      final ids = SupplementReminder.idsOf(payload);
+      if (ids != null) {
+        fit.openSupplements(ids);
+      }
+      return;
+    }
     if (payload == 'test_alert') {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -165,7 +181,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             children: [
               Icon(Icons.check_circle_rounded, color: Color(0xFF22C55E)),
               SizedBox(width: 10),
-              Text('Project Toji alert received successfully!'),
+              Text('Velocity alert received successfully!'),
             ],
           ),
           backgroundColor: const Color(0xFF1E1E1E),
@@ -193,6 +209,16 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     } else if (payload.startsWith('reminder:')) {
       setState(() => _currentTopIndex = 0);
       widget.notesState.setActiveModuleTab(1);
+    } else if (payload.startsWith('calendar:')) {
+      final eventId = payload.substring('calendar:'.length);
+      final ev = _calendarState.getById(eventId);
+      setState(() => _currentTopIndex = 1);
+      if (ev != null) {
+        _calendarState.selectDate(ev.dateTime);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _calendarKey.currentState?.openEventEditor(ev);
+        });
+      }
     }
   }
 
@@ -212,8 +238,18 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         key: _notesKey,
         notesState: widget.notesState,
         physiqueState: widget.physiqueState,
+        isActive: _currentTopIndex == 0,
       ),
-      MainScaffold(key: _gymKey, state: widget.physiqueState),
+      CalendarScreen(
+        key: _calendarKey,
+        calendarState: _calendarState,
+        isActive: _currentTopIndex == 1,
+      ),
+      GymModule(isActive: _currentTopIndex == 2),
+      StepsScreen(
+        stepsState: widget.stepsState,
+        isActive: _currentTopIndex == 3,
+      ),
     ];
 
     return LayoutBuilder(
@@ -226,29 +262,60 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             body: Row(
               children: [
                 NavigationRail(
-                  backgroundColor: surfaceColor,
+                  backgroundColor: isDark
+                      ? const Color(0xFF0B0B0B)
+                      : surfaceColor,
                   selectedIndex: _currentTopIndex,
                   onDestinationSelected: _onDestinationSelected,
                   labelType: NavigationRailLabelType.all,
-                  minWidth: 72,
+                  minWidth: 74,
+                  useIndicator: true,
+                  indicatorColor: AppColors.crimson.withAlpha(28),
+                  selectedIconTheme: const IconThemeData(
+                    color: AppColors.crimson,
+                    size: 22,
+                  ),
+                  unselectedIconTheme: IconThemeData(
+                    color: textMuted.withAlpha(170),
+                    size: 21,
+                  ),
+                  selectedLabelTextStyle: AppTypography.labelSmall.copyWith(
+                    color: AppColors.crimson,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                  ),
+                  unselectedLabelTextStyle: AppTypography.labelSmall.copyWith(
+                    color: textMuted.withAlpha(170),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 11,
+                  ),
                   leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.crimson,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Text(
-                        'TOJI',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 10,
-                          letterSpacing: 1.2,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/img/velocity_logo.png',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.crimson,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Text(
+                            'VEL',
+                            style: TextStyle(
+                              color: AppColors.onGold,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -256,23 +323,30 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                   destinations: const [
                     NavigationRailDestination(
                       icon: Icon(Icons.note_alt_outlined),
-                      selectedIcon: Icon(
-                        Icons.note_alt_rounded,
-                        color: AppColors.crimson,
-                      ),
+                      selectedIcon: Icon(Icons.note_alt_rounded),
                       label: Text('Notes'),
                     ),
                     NavigationRailDestination(
+                      icon: Icon(Icons.calendar_month_outlined),
+                      selectedIcon: Icon(Icons.calendar_month_rounded),
+                      label: Text('Calendar'),
+                    ),
+                    NavigationRailDestination(
                       icon: Icon(Icons.fitness_center_outlined),
-                      selectedIcon: Icon(
-                        Icons.fitness_center_rounded,
-                        color: AppColors.crimson,
-                      ),
+                      selectedIcon: Icon(Icons.fitness_center_rounded),
                       label: Text('Gym'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.directions_walk_outlined),
+                      selectedIcon: Icon(Icons.directions_walk_rounded),
+                      label: Text('Steps'),
                     ),
                   ],
                 ),
-                const VerticalDivider(width: 1),
+                VerticalDivider(
+                  width: 1,
+                  color: isDark ? const Color(0xFF1B1B1B) : borderColor,
+                ),
                 Expanded(
                   child: IndexedStack(index: _currentTopIndex, children: pages),
                 ),
@@ -281,21 +355,30 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
           );
         }
 
-        // Mobile layout: App-level bottom navigation bar with exactly TWO destinations (Notes and Gym)
+        // Mobile layout: Clean obsidian dock with soft capsule active indicator
+        final dockBg = isDark
+            ? const Color(0xFF0A0A0A)
+            : const Color(0xFFF7F4EC);
+        final dockBorder = isDark
+            ? const Color(0xFF1B1B1B)
+            : borderColor.withAlpha(160);
+
         return Scaffold(
           body: IndexedStack(index: _currentTopIndex, children: pages),
-          bottomNavigationBar: Container(
+          bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(
-              color: surfaceColor,
-              border: Border(top: BorderSide(color: borderColor, width: 1)),
+              color: dockBg,
+              border: Border(top: BorderSide(color: dockBorder, width: 0.7)),
             ),
             child: SafeArea(
               top: false,
-              child: SizedBox(
-                height: 52,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 child: Row(
                   children: [
-                    // Destination 1: Notes
                     Expanded(
                       child: _buildTopNavButton(
                         index: 0,
@@ -303,18 +386,43 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                         activeIcon: Icons.note_alt_rounded,
                         label: 'Notes',
                         isSelected: _currentTopIndex == 0,
+                        isDark: isDark,
                         textMuted: textMuted,
                       ),
                     ),
-                    Container(width: 1, height: 24, color: borderColor),
-                    // Destination 2: Gym
+                    const SizedBox(width: 4),
                     Expanded(
                       child: _buildTopNavButton(
                         index: 1,
+                        icon: Icons.calendar_month_outlined,
+                        activeIcon: Icons.calendar_month_rounded,
+                        label: 'Calendar',
+                        isSelected: _currentTopIndex == 1,
+                        isDark: isDark,
+                        textMuted: textMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _buildTopNavButton(
+                        index: 2,
                         icon: Icons.fitness_center_outlined,
                         activeIcon: Icons.fitness_center_rounded,
                         label: 'Gym',
-                        isSelected: _currentTopIndex == 1,
+                        isSelected: _currentTopIndex == 2,
+                        isDark: isDark,
+                        textMuted: textMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _buildTopNavButton(
+                        index: 3,
+                        icon: Icons.directions_walk_outlined,
+                        activeIcon: Icons.directions_walk_rounded,
+                        label: 'Steps',
+                        isSelected: _currentTopIndex == 3,
+                        isDark: isDark,
                         textMuted: textMuted,
                       ),
                     ),
@@ -334,42 +442,51 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     required IconData activeIcon,
     required String label,
     required bool isSelected,
+    required bool isDark,
     required Color textMuted,
   }) {
-    return InkWell(
+    final pillFill = isDark
+        ? const Color(0xFF1A1710)
+        : AppColors.crimson.withAlpha(32);
+    final pillBorder = AppColors.crimson.withAlpha(isDark ? 90 : 120);
+    final inactiveColor = isDark ? const Color(0xFF777777) : textMuted;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _onDestinationSelected(index),
-      child: Center(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.crimson.withAlpha(25)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.crimson.withAlpha(80)
-                  : Colors.transparent,
-              width: 1,
-            ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? pillFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? pillBorder : Colors.transparent,
+            width: 0.8,
           ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 isSelected ? activeIcon : icon,
-                size: 20,
-                color: isSelected ? AppColors.crimson : textMuted,
+                size: 17,
+                color: isSelected ? AppColors.crimson : inactiveColor,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
               Text(
                 label,
                 style: AppTypography.labelSmall.copyWith(
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  fontSize: 13,
-                  color: isSelected ? AppColors.crimson : textMuted,
-                  letterSpacing: 0.3,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 12,
+                  color: isSelected
+                      ? (isDark ? AppColors.goldLight : AppColors.goldDark)
+                      : inactiveColor,
+                  letterSpacing: 0.2,
                 ),
               ),
             ],

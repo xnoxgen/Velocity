@@ -260,7 +260,7 @@ class _LabelSelectorDialogState extends State<LabelSelectorDialog> {
                         onPressed: _createLabel,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.crimson,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onGold,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -283,7 +283,7 @@ class _LabelSelectorDialogState extends State<LabelSelectorDialog> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.crimson,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onGold,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

@@ -230,7 +230,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'PHYSIQUE SETUP',
+                                'VELOCITY SETUP',
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.crimson,
                                   letterSpacing: 1.2,
@@ -326,14 +326,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         onPressed: _nextPage,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.crimson,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onGold,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 28,
                             vertical: 14,
                           ),
                         ),
                         child: Text(
-                          _currentStep == 2 ? 'Launch PHYSIQUE' : 'Continue',
+                          _currentStep == 2 ? 'Launch Velocity' : 'Continue',
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -361,7 +361,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Welcome to PHYSIQUE',
+            'Welcome to Velocity',
             style: AppTypography.displayMedium.copyWith(color: textColor),
           ),
           const SizedBox(height: 6),

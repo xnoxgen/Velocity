@@ -68,7 +68,7 @@ class LabelStorageService {
       LabelModel(
         id: 'label_important',
         name: 'Important',
-        colorValue: 0xFFDC143C, // Crimson Red
+        colorValue: 0xFFD4AF37, // Gold
         createdAt: now.subtract(const Duration(days: 3)),
       ),
       LabelModel(

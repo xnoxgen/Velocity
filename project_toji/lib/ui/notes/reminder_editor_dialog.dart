@@ -273,7 +273,7 @@ class _ReminderEditorDialogState extends State<ReminderEditorDialog> {
           onPressed: () => Navigator.of(context).pop(true),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.crimson,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.onGold,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
@@ -747,7 +747,7 @@ class _ReminderEditorDialogState extends State<ReminderEditorDialog> {
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.crimson,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.onGold,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),

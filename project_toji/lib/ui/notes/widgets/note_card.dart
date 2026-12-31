@@ -46,115 +46,84 @@ class NoteCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(14),
+        color: isDark ? const Color(0xFF141414) : surfaceColor,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: note.isPinned ? AppColors.crimson.withAlpha(120) : borderColor,
-          width: note.isPinned ? 1.5 : 1,
+          color: note.isPinned
+              ? AppColors.crimson.withAlpha(90)
+              : borderColor.withAlpha(150),
+          width: note.isPinned ? 1.0 : 0.8,
         ),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Row: Pinned Tag & Pin Button
-                Row(
-                  children: [
-                    // Associated Reminder Badge (if set)
-                    if (note.reminderDateTime != null) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
+                // Top Row: Reminder meta & understated pin toggle
+                if (note.reminderDateTime != null || note.isPinned) ...[
+                  Row(
+                    children: [
+                      if (note.reminderDateTime != null) ...[
+                        Icon(
+                          Icons.alarm_rounded,
+                          size: 12,
+                          color: AppColors.crimson.withAlpha(220),
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.crimson.withAlpha(25),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.crimson.withAlpha(70),
-                            width: 1,
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            DateFormat('MMM d • hh:mm a')
+                                .format(note.reminderDateTime!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.crimson,
+                            ),
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.alarm_rounded,
-                              size: 12,
-                              color: AppColors.crimson,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              DateFormat('MMM d • hh:mm a')
-                                  .format(note.reminderDateTime!),
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.crimson,
-                              ),
-                            ),
-                          ],
+                      ] else
+                        const Spacer(),
+                      IconButton(
+                        icon: Icon(
+                          note.isPinned
+                              ? Icons.push_pin_rounded
+                              : Icons.push_pin_outlined,
+                          size: 17,
+                          color: note.isPinned ? AppColors.crimson : textMuted,
                         ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
+                        onPressed: onTogglePin,
                       ),
-                      const SizedBox(width: 8),
                     ],
-
-                    const Spacer(),
-
-                    if (note.isPinned)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.crimson.withAlpha(30),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.push_pin_rounded,
-                              size: 11,
-                              color: AppColors.crimson,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              'PINNED',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.crimson,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    IconButton(
+                  ),
+                  const SizedBox(height: 8),
+                ] else ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
                       icon: Icon(
-                        note.isPinned
-                            ? Icons.push_pin_rounded
-                            : Icons.push_pin_outlined,
-                        size: 18,
-                        color: note.isPinned ? AppColors.crimson : textMuted,
+                        Icons.push_pin_outlined,
+                        size: 17,
+                        color: textMuted.withAlpha(160),
                       ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
+                      tooltip: 'Pin note',
                       onPressed: onTogglePin,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                  ),
+                ],
 
                 // Note Title
                 if (note.title.isNotEmpty)

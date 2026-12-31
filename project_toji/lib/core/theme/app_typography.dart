@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppTypography {
+  static const String fontFamily = 'Nunito';
+
   static const TextStyle displayLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.8,
@@ -9,6 +12,7 @@ class AppTypography {
   );
 
   static const TextStyle displayMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 26,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.6,
@@ -16,6 +20,7 @@ class AppTypography {
   );
 
   static const TextStyle titleLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.4,
@@ -23,6 +28,7 @@ class AppTypography {
   );
 
   static const TextStyle titleMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
@@ -30,6 +36,7 @@ class AppTypography {
   );
 
   static const TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.1,
@@ -37,6 +44,7 @@ class AppTypography {
   );
 
   static const TextStyle bodyMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
@@ -44,12 +52,14 @@ class AppTypography {
   );
 
   static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.6,
   );
 
   static const TextStyle metricLarge = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 36,
     fontWeight: FontWeight.w800,
     letterSpacing: -1.0,
@@ -57,6 +67,7 @@ class AppTypography {
   );
 
   static const TextStyle metricMedium = TextStyle(
+    fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.5,

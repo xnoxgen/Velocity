@@ -6,6 +6,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../gym/services/supplement_reminder.dart';
+import '../models/calendar_event_model.dart';
 import '../models/reminder_model.dart';
 
 class ReminderNotificationService {
@@ -36,8 +38,13 @@ class ReminderNotificationService {
   }
 
   static const String channelId = 'project_toji_reminders';
-  static const String channelName = 'Project Toji Reminders';
-  static const String channelDescription = 'Project Toji reminder alerts';
+  static const String channelName = 'Velocity Reminders';
+  static const String channelDescription = 'Velocity reminder alerts';
+
+  static const String alarmChannelId = 'project_toji_calendar_alarms';
+  static const String alarmChannelName = 'Velocity Calendar Alarms';
+  static const String alarmChannelDescription =
+      'High-priority alarms & important date alerts';
 
   // Diagnostic logs
   final List<String> _diagnosticLogs = [];
@@ -106,11 +113,17 @@ class ReminderNotificationService {
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) {
           _log('Notification clicked: payload=${response.payload}');
+          if (response.payload?.startsWith(SupplementReminder.payloadPrefix) ==
+              true) {
+            SupplementReminder.instance.tapped(response.payload);
+          }
           _notificationClickController.add(response.payload);
         },
+        onDidReceiveBackgroundNotificationResponse:
+            supplementActionInBackground,
       );
 
-      // Create high-importance Android Notification Channel
+      // Create high-importance Android Notification Channels
       const androidChannel = AndroidNotificationChannel(
         channelId,
         channelName,
@@ -121,12 +134,24 @@ class ReminderNotificationService {
         showBadge: true,
       );
 
+      const alarmChannel = AndroidNotificationChannel(
+        alarmChannelId,
+        alarmChannelName,
+        description: alarmChannelDescription,
+        importance: Importance.max,
+        enableVibration: true,
+        playSound: true,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+        showBadge: true,
+      );
+
       final androidPlatform = p
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
           >();
       if (androidPlatform != null) {
         await androidPlatform.createNotificationChannel(androidChannel);
+        await androidPlatform.createNotificationChannel(alarmChannel);
       }
 
       _isInitialized = true;
@@ -291,7 +316,7 @@ class ReminderNotificationService {
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_stat_notification',
-      color: const Color(0xFFDC143C),
+      color: const Color(0xFFD4AF37),
       enableVibration: true,
       playSound: true,
       showWhen: true,
@@ -429,7 +454,7 @@ class ReminderNotificationService {
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_stat_notification',
-      color: Color(0xFFDC143C),
+      color: Color(0xFFD4AF37),
       enableVibration: true,
       playSound: true,
       showWhen: true,
@@ -447,7 +472,7 @@ class ReminderNotificationService {
     try {
       await p.zonedSchedule(
         id: testId,
-        title: '⏰ Project Toji Test Alert',
+        title: '⏰ Velocity Test Alert',
         body: 'Alert confirmed! Notification delivery is working properly.',
         scheduledDate: tzTarget,
         notificationDetails: notificationDetails,
@@ -461,6 +486,161 @@ class ReminderNotificationService {
     } catch (e) {
       _log('Failed to schedule test alert: $e');
       return false;
+    }
+  }
+
+  /// Schedules a single notification or high-priority alarm for a [CalendarEventModel].
+  Future<bool> scheduleCalendarEvent(CalendarEventModel event) async {
+    if (_isTestEnv) return true;
+
+    final initialized = await ensureInitialized();
+    if (!initialized) {
+      _log(
+        'Cannot schedule calendar event: notification service not initialized',
+      );
+      return false;
+    }
+
+    await cancelCalendarEvent(event);
+
+    if (!event.isNotificationEnabled && !event.isAlarmEnabled) {
+      return false;
+    }
+
+    final now = DateTime.now();
+    final occurrence = event.nextOccurrence(now);
+    final targetTime = occurrence.subtract(
+      Duration(minutes: event.advanceMinutes),
+    );
+    if (!targetTime.isAfter(now)) {
+      _log('Skipping past calendar event "${event.title}" ($targetTime)');
+      return false;
+    }
+
+    final p = plugin;
+    if (p == null) return false;
+
+    final isAlarm = event.isAlarmEnabled;
+    final androidDetails = AndroidNotificationDetails(
+      isAlarm ? alarmChannelId : channelId,
+      isAlarm ? alarmChannelName : channelName,
+      channelDescription: isAlarm
+          ? alarmChannelDescription
+          : channelDescription,
+      importance: isAlarm ? Importance.max : Importance.high,
+      priority: isAlarm ? Priority.max : Priority.high,
+      icon: 'ic_stat_notification',
+      color: const Color(0xFFD4AF37),
+      enableVibration: true,
+      playSound: true,
+      audioAttributesUsage: isAlarm
+          ? AudioAttributesUsage.alarm
+          : AudioAttributesUsage.notification,
+      fullScreenIntent: isAlarm,
+      showWhen: true,
+      category: isAlarm
+          ? AndroidNotificationCategory.alarm
+          : AndroidNotificationCategory.event,
+    );
+
+    const darwinDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    final notificationDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: darwinDetails,
+      macOS: darwinDetails,
+    );
+
+    final cleanTitle = event.title.trim().isNotEmpty
+        ? event.title.trim()
+        : event.category.label;
+
+    final String body;
+    if (event.advanceMinutes >= 1440) {
+      final days = (event.advanceMinutes / 1440).round();
+      body = event.description?.trim().isNotEmpty == true
+          ? 'In ${days}d • ${event.description!.trim()}'
+          : '${event.category.label} is coming up in $days day(s).';
+    } else if (event.advanceMinutes > 0) {
+      body = event.description?.trim().isNotEmpty == true
+          ? 'Starts in ${event.advanceMinutes}m • ${event.description!.trim()}'
+          : '${event.category.label} starts in ${event.advanceMinutes} minutes.';
+    } else if (event.description?.trim().isNotEmpty == true) {
+      body = event.description!.trim();
+    } else {
+      body = '${event.category.label} is happening now.';
+    }
+
+    final stableId = event.stableNotificationId;
+    final tzTarget = tz.TZDateTime.from(targetTime, tz.local);
+    final canExact = await canScheduleExactAlarms();
+    final scheduleMode = canExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    final payload = 'calendar:${event.id}';
+
+    try {
+      await p.zonedSchedule(
+        id: stableId,
+        title: isAlarm ? '⏰ $cleanTitle' : '📅 $cleanTitle',
+        body: body,
+        scheduledDate: tzTarget,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: scheduleMode,
+        payload: payload,
+      );
+      _log(
+        'Scheduled calendar #$stableId for $tzTarget (alarm: $isAlarm, exact: $canExact)',
+      );
+      return canExact;
+    } catch (e) {
+      _log('Error scheduling calendar event #$stableId: $e');
+      if (canExact) {
+        try {
+          await p.zonedSchedule(
+            id: stableId,
+            title: isAlarm ? '⏰ $cleanTitle' : '📅 $cleanTitle',
+            body: body,
+            scheduledDate: tzTarget,
+            notificationDetails: notificationDetails,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            payload: payload,
+          );
+          return false;
+        } catch (_) {}
+      }
+      return false;
+    }
+  }
+
+  Future<void> cancelCalendarEvent(CalendarEventModel event) async {
+    if (_isTestEnv) return;
+    final p = plugin;
+    if (p == null) return;
+    try {
+      await p.cancel(id: event.stableNotificationId);
+    } catch (e) {
+      _log(
+        'Error cancelling calendar event #${event.stableNotificationId}: $e',
+      );
+    }
+  }
+
+  Future<void> rescheduleAllCalendarEvents(
+    List<CalendarEventModel> events,
+  ) async {
+    if (_isTestEnv) return;
+    if (!await ensureInitialized()) return;
+    for (final e in events) {
+      if (e.isNotificationEnabled || e.isAlarmEnabled) {
+        await scheduleCalendarEvent(e);
+      } else {
+        await cancelCalendarEvent(e);
+      }
     }
   }
 

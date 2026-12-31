@@ -1,11 +1,11 @@
 {
-    "name": "PHYSIQUE — Personal Fitness Tracker",
-    "short_name": "PHYSIQUE",
+    "name": "Velocity — Fitness & Productivity",
+    "short_name": "Velocity",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#121212",
-    "theme_color": "#DC143C",
-    "description": "Minimal, modern personal fitness tracker for progressive overload, body measurements, and physique transformation.",
+    "background_color": "#090909",
+    "theme_color": "#D4AF37",
+    "description": "Minimal Black & Gold fitness, notes, calendar, and step tracker.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

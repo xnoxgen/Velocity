@@ -38,7 +38,7 @@ class LabelModel {
     return LabelModel(
       id: json['id'] as String,
       name: json['name'] as String? ?? 'Untitled',
-      colorValue: json['colorValue'] as int? ?? 0xFFDC143C,
+      colorValue: json['colorValue'] as int? ?? 0xFFD4AF37,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now()
           : DateTime.now(),
@@ -47,7 +47,7 @@ class LabelModel {
 
   // Pre-configured default palette for user selection
   static const List<int> defaultColors = [
-    0xFFDC143C, // Crimson (Primary Brand)
+    0xFFD4AF37, // Royal Gold (Primary Brand)
     0xFFE11D48, // Rose
     0xFFF97316, // Orange
     0xFFF59E0B, // Amber

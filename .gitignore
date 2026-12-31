@@ -35,6 +35,10 @@ coverage/
 **/android/app/profile
 **/android/app/release
 
+# Rust build artifacts
+**/rust/target/
+rust/target/
+
 # Allow release APKs
 !release/
 !release/*.apk

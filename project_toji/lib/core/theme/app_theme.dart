@@ -6,13 +6,25 @@ import 'app_typography.dart';
 
 class AppTheme {
   static ThemeData get darkTheme {
-    return ThemeData(
+    final base = ThemeData(
       brightness: Brightness.dark,
+      useMaterial3: true,
+      fontFamily: AppTypography.fontFamily,
+    );
+    return base.copyWith(
       scaffoldBackgroundColor: AppColors.darkBackground,
       primaryColor: AppColors.crimson,
+      textTheme: base.textTheme.apply(
+        fontFamily: AppTypography.fontFamily,
+        bodyColor: AppColors.darkTextPrimary,
+        displayColor: AppColors.darkTextPrimary,
+      ),
+      primaryTextTheme: base.primaryTextTheme.apply(
+        fontFamily: AppTypography.fontFamily,
+      ),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.crimson,
-        onPrimary: Colors.white,
+        onPrimary: AppColors.onGold,
         secondary: AppColors.crimsonLight,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkTextPrimary,
@@ -91,7 +103,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.crimson,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onGold,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -123,18 +135,29 @@ class AppTheme {
           ),
         ),
       ),
-      useMaterial3: true,
     );
   }
 
   static ThemeData get lightTheme {
-    return ThemeData(
+    final base = ThemeData(
       brightness: Brightness.light,
+      useMaterial3: true,
+      fontFamily: AppTypography.fontFamily,
+    );
+    return base.copyWith(
       scaffoldBackgroundColor: AppColors.lightBackground,
       primaryColor: AppColors.crimson,
+      textTheme: base.textTheme.apply(
+        fontFamily: AppTypography.fontFamily,
+        bodyColor: AppColors.lightTextPrimary,
+        displayColor: AppColors.lightTextPrimary,
+      ),
+      primaryTextTheme: base.primaryTextTheme.apply(
+        fontFamily: AppTypography.fontFamily,
+      ),
       colorScheme: const ColorScheme.light(
         primary: AppColors.crimson,
-        onPrimary: Colors.white,
+        onPrimary: AppColors.onGold,
         secondary: AppColors.crimsonDark,
         surface: AppColors.lightSurface,
         onSurface: AppColors.lightTextPrimary,
@@ -213,7 +236,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.crimson,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onGold,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -245,7 +268,6 @@ class AppTheme {
           ),
         ),
       ),
-      useMaterial3: true,
     );
   }
 }

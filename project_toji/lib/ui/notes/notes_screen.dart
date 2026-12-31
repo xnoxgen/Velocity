@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/section_animated_background.dart';
 import '../../data/models/note_model.dart';
 import '../../data/models/reminder_model.dart';
 import '../../state/notes_state.dart';
@@ -16,11 +17,13 @@ import 'widgets/reminder_card.dart';
 class NotesScreen extends StatefulWidget {
   final NotesState notesState;
   final PhysiqueState physiqueState;
+  final bool isActive;
 
   const NotesScreen({
     super.key,
     required this.notesState,
     required this.physiqueState,
+    this.isActive = true,
   });
 
   @override
@@ -115,227 +118,265 @@ class NotesScreenState extends State<NotesScreen> {
 
         return Scaffold(
           backgroundColor: bg,
-          body: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Header
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+          body: SectionAnimatedBackground(
+            isActive: widget.isActive,
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.crimson,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
                               Text(
                                 'NOTES & REMINDERS',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.labelSmall.copyWith(
-                                  letterSpacing: 1.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.crimson,
-                                  fontSize: 11,
+                                  letterSpacing: 1.4,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.crimson.withAlpha(200),
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                currentTab == 0
+                                    ? 'Personal Notes'
+                                    : 'Smart Reminders',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.displayMedium.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.6,
+                                  color: textPrimary,
+                                  fontSize: 26,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            currentTab == 0
-                                ? 'Personal Notes'
-                                : 'Smart Reminders',
-                            style: AppTypography.displayMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: textPrimary,
-                              fontSize: 24,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      // Settings Button
-                      IconButton(
-                        icon: const Icon(Icons.settings_outlined, size: 21),
-                        color: textMuted,
-                        tooltip: 'Notes & Labels Settings',
-                        onPressed: _openNotesSettings,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Segmented Tab Switch: Notes vs Reminders
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 4,
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: surfaceColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                widget.notesState.setActiveModuleTab(0),
-                            borderRadius: BorderRadius.circular(9),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(vertical: 9),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: currentTab == 0
-                                    ? AppColors.crimson
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.edit_note_rounded,
-                                    size: 18,
-                                    color: currentTab == 0
-                                        ? Colors.white
-                                        : textMuted,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Notes (${widget.notesState.notes.length})',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                      color: currentTab == 0
-                                          ? Colors.white
-                                          : textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
                         ),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                widget.notesState.setActiveModuleTab(1),
-                            borderRadius: BorderRadius.circular(9),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(vertical: 9),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: currentTab == 1
-                                    ? AppColors.crimson
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.notifications_active_rounded,
-                                    size: 18,
-                                    color: currentTab == 1
-                                        ? Colors.white
-                                        : textMuted,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Reminders (${widget.notesState.reminders.length})',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                      color: currentTab == 1
-                                          ? Colors.white
-                                          : textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                        // Settings Button
+                        IconButton(
+                          icon: const Icon(Icons.tune_rounded, size: 20),
+                          color: textMuted,
+                          tooltip: 'Notes & Labels Settings',
+                          onPressed: _openNotesSettings,
                         ),
                       ],
                     ),
                   ),
-                ),
 
-                // Search Bar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
-                  child: Container(
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: surfaceColor,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: borderColor),
+                  // Refined Capsule Tab Switch: Notes vs Reminders
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 4,
                     ),
-                    child: TextField(
-                      controller: _searchController,
-                      style: TextStyle(color: textPrimary, fontSize: 13),
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 18,
-                          color: textMuted,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF121212) : surfaceColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: borderColor.withAlpha(180),
+                          width: 0.8,
                         ),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 16),
-                                color: textMuted,
-                                onPressed: () {
-                                  _searchController.clear();
-                                  widget.notesState.setSearchQuery('');
-                                },
-                              )
-                            : null,
-                        hintText: currentTab == 0
-                            ? 'Search note title or content...'
-                            : 'Search reminders...',
-                        hintStyle: TextStyle(
-                          color: textMuted.withAlpha(150),
-                          fontSize: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () =>
+                                  widget.notesState.setActiveModuleTab(0),
+                              borderRadius: BorderRadius.circular(11),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: currentTab == 0
+                                      ? (isDark
+                                            ? const Color(0xFF1F1C14)
+                                            : AppColors.crimson.withAlpha(28))
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(
+                                    color: currentTab == 0
+                                        ? AppColors.crimson.withAlpha(85)
+                                        : Colors.transparent,
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.edit_note_rounded,
+                                      size: 17,
+                                      color: currentTab == 0
+                                          ? AppColors.crimson
+                                          : textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Notes (${widget.notesState.notes.length})',
+                                      style: TextStyle(
+                                        fontWeight: currentTab == 0
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        fontSize: 13,
+                                        color: currentTab == 0
+                                            ? (isDark
+                                                  ? AppColors.goldLight
+                                                  : AppColors.goldDark)
+                                            : textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () =>
+                                  widget.notesState.setActiveModuleTab(1),
+                              borderRadius: BorderRadius.circular(11),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: currentTab == 1
+                                      ? (isDark
+                                            ? const Color(0xFF1F1C14)
+                                            : AppColors.crimson.withAlpha(28))
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(11),
+                                  border: Border.all(
+                                    color: currentTab == 1
+                                        ? AppColors.crimson.withAlpha(85)
+                                        : Colors.transparent,
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.notifications_none_rounded,
+                                      size: 17,
+                                      color: currentTab == 1
+                                          ? AppColors.crimson
+                                          : textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Reminders (${widget.notesState.reminders.length})',
+                                      style: TextStyle(
+                                        fontWeight: currentTab == 1
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        fontSize: 13,
+                                        color: currentTab == 1
+                                            ? (isDark
+                                                  ? AppColors.goldLight
+                                                  : AppColors.goldDark)
+                                            : textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Search Bar
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+                    child: Container(
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF131313) : surfaceColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: borderColor.withAlpha(160),
+                          width: 0.8,
                         ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 11,
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        style: TextStyle(color: textPrimary, fontSize: 13),
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 18,
+                            color: textMuted,
+                          ),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(
+                                    Icons.clear_rounded,
+                                    size: 16,
+                                  ),
+                                  color: textMuted,
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    widget.notesState.setSearchQuery('');
+                                  },
+                                )
+                              : null,
+                          hintText: currentTab == 0
+                              ? 'Search note title or content...'
+                              : 'Search reminders...',
+                          hintStyle: TextStyle(
+                            color: textMuted.withAlpha(150),
+                            fontSize: 13,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 11,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-                // Content View (Notes or Reminders)
-                Expanded(
-                  child: currentTab == 0
-                      ? _buildNotesView()
-                      : _buildRemindersView(),
-                ),
-              ],
+                  // Content View (Notes or Reminders)
+                  Expanded(
+                    child: currentTab == 0
+                        ? _buildNotesView()
+                        : _buildRemindersView(),
+                  ),
+                ],
+              ),
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
             backgroundColor: AppColors.crimson,
-            foregroundColor: Colors.white,
-            elevation: 4,
+            foregroundColor: AppColors.onGold,
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
             icon: Icon(
               currentTab == 0 ? Icons.add_rounded : Icons.alarm_add_rounded,
             ),
@@ -384,25 +425,36 @@ class NotesScreenState extends State<NotesScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
+                  showCheckmark: false,
                   label: const Text('All Notes'),
                   selected: selectedLabelIds.isEmpty,
                   onSelected: (_) => widget.notesState.clearLabelFilters(),
-                  selectedColor: AppColors.crimson,
-                  backgroundColor: surfaceColor,
+                  selectedColor: isDark
+                      ? const Color(0xFF1F1C14)
+                      : AppColors.crimson.withAlpha(28),
+                  backgroundColor: isDark
+                      ? const Color(0xFF121212)
+                      : surfaceColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   labelStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: selectedLabelIds.isEmpty
                         ? FontWeight.w700
                         : FontWeight.w500,
-                    color: selectedLabelIds.isEmpty ? Colors.white : textMuted,
+                    color: selectedLabelIds.isEmpty
+                        ? (isDark ? AppColors.goldLight : AppColors.goldDark)
+                        : textMuted,
                   ),
                   side: BorderSide(
                     color: selectedLabelIds.isEmpty
-                        ? AppColors.crimson
-                        : borderColor,
+                        ? AppColors.crimson.withAlpha(110)
+                        : borderColor.withAlpha(160),
+                    width: 0.8,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                    horizontal: 6,
                     vertical: 2,
                   ),
                 ),
@@ -719,7 +771,7 @@ class NotesScreenState extends State<NotesScreen> {
               label: Text(actionText),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.crimson,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onGold,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),

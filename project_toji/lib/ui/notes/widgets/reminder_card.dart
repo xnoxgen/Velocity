@@ -61,23 +61,23 @@ class ReminderCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(14),
+        color: isDark ? const Color(0xFF141414) : surfaceColor,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: reminder.isOverdue
-              ? AppColors.crimson.withAlpha(120)
-              : borderColor,
-          width: reminder.isOverdue ? 1.5 : 1,
+              ? AppColors.crimson.withAlpha(95)
+              : borderColor.withAlpha(150),
+          width: reminder.isOverdue ? 1.0 : 0.8,
         ),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: onEdit,
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(15),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,8 +85,8 @@ class ReminderCard extends StatelessWidget {
                 GestureDetector(
                   onTap: onToggleComplete,
                   child: Container(
-                    width: 24,
-                    height: 24,
+                    width: 22,
+                    height: 22,
                     margin: const EdgeInsets.only(top: 2, right: 12),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -98,12 +98,16 @@ class ReminderCard extends StatelessWidget {
                             ? AppColors.crimson
                             : (reminder.isOverdue
                                   ? AppColors.crimson
-                                  : textMuted),
-                        width: 2,
+                                  : textMuted.withAlpha(150)),
+                        width: 1.8,
                       ),
                     ),
                     child: reminder.isCompleted
-                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        ? const Icon(
+                            Icons.check,
+                            size: 15,
+                            color: AppColors.onGold,
+                          )
                         : null,
                   ),
                 ),
@@ -113,104 +117,87 @@ class ReminderCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Badges row: Priority + Advance notice + Overdue
+                      // Clean inline metadata line: Priority · Alert · Overdue
                       Wrap(
-                        spacing: 6,
+                        spacing: 8,
                         runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: priColor.withAlpha(25),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                color: priColor.withAlpha(70),
-                                width: 1,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: priColor,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              '${reminder.priority.toUpperCase()} PRIORITY',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                                color: priColor,
-                                letterSpacing: 0.5,
+                              const SizedBox(width: 5),
+                              Text(
+                                '${reminder.priority.toUpperCase()} PRIORITY',
+                                style: AppTypography.labelSmall.copyWith(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: priColor,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                           if (reminder.isNotificationEnabled)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: surfaceColor,
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                  color: borderColor,
-                                  width: 1,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    color: textMuted.withAlpha(140),
+                                    fontSize: 11,
+                                  ),
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.notifications_active_rounded,
-                                    size: 10,
-                                    color: AppColors.crimson,
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.notifications_none_rounded,
+                                  size: 11,
+                                  color: AppColors.crimson,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  _advanceNotificationLabel(
+                                    reminder.advanceMinutes,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    _advanceNotificationLabel(
-                                      reminder.advanceMinutes,
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w600,
-                                      color: textMuted,
-                                    ),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    color: textMuted,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           if (reminder.isOverdue)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.crimson.withAlpha(30),
-                                borderRadius: BorderRadius.circular(5),
-                                border: Border.all(
-                                  color: AppColors.crimson.withAlpha(80),
-                                  width: 1,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    color: textMuted.withAlpha(140),
+                                    fontSize: 11,
+                                  ),
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.warning_amber_rounded,
-                                    size: 10,
+                                const SizedBox(width: 6),
+                                Text(
+                                  'OVERDUE',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
                                     color: AppColors.crimson,
+                                    letterSpacing: 0.5,
                                   ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    'OVERDUE',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.crimson,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                         ],
                       ),

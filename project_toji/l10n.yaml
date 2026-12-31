@@ -1,0 +1,6 @@
+arb-dir: lib/gym/l10n
+output-dir: lib/gym/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

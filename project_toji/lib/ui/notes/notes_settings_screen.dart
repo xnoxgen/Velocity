@@ -353,7 +353,7 @@ class _NotesSettingsScreenState extends State<NotesSettingsScreen>
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.crimson,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppColors.onGold,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -571,7 +571,7 @@ class _NotesSettingsScreenState extends State<NotesSettingsScreen>
                 label: const Text('Add New Label'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.crimson,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onGold,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

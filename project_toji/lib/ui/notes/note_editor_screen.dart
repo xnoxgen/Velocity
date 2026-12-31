@@ -354,7 +354,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                 label: const Text('Save'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.crimson,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onGold,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
